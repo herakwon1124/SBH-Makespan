@@ -58,7 +58,9 @@ The graph represents job precedence constraints and fixed machine sequences. Rel
 
 During reoptimization, the machine arcs of a previously fixed machine are temporarily removed and its subproblem is solved again. The new sequence is accepted only if it is acyclic and improves the overall makespan:
 
-$$C_{\max}(G_{\mathrm{new}})<C_{\max}(G_{\mathrm{old}})$$
+$$
+C_{\max}(G_{\mathrm{new}}) \lt C_{\max}(G_{\mathrm{old}})
+$$
 
 Otherwise, the previous sequence is restored.
 
