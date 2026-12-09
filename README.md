@@ -32,7 +32,9 @@ flowchart TD
 
 At each iteration, the algorithm selects the unfixed machine with the largest optimal $L_{\max}$:
 
-$$k^*=\arg\max_{k\in U}L_{\max}^*(k)$$
+$$
+k^{*} = \arg\max_{k\in U} L_{\max}^{*}(k)
+$$
 
 where $U$ is the set of unfixed machines. The selected sequence is added to the precedence graph, and previously fixed machines are reconsidered.
 
