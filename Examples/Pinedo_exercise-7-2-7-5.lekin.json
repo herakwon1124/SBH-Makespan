@@ -1,0 +1,177 @@
+{
+  "format": "lekin-lab.problem",
+  "formatVersion": 1,
+  "exportedAt": "2026-12-07T14:40:04.161Z",
+  "problemId": "311343fb-3ad5-4287-9a4e-997f50c85996",
+  "name": "Exercise 7.2 / 7.5",
+  "schemaVersion": "1.0.0",
+  "problem": {
+    "schemaVersion": "1.0.0",
+    "problemId": "311343fb-3ad5-4287-9a4e-997f50c85996",
+    "name": "Exercise 7.2 / 7.5",
+    "jobs": [
+      {
+        "jobId": "J-1",
+        "release": 0,
+        "due": 10,
+        "weight": 1,
+        "rgb": [
+          91,
+          120,
+          165
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-1-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 9,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-1-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 8,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 2,
+            "operationId": "J-1-O2",
+            "workcenterId": "WC-3",
+            "processingTime": 4,
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "jobId": "J-2",
+        "release": 0,
+        "due": 10,
+        "weight": 1,
+        "rgb": [
+          186,
+          121,
+          89
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-2-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 5,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-2-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 6,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 2,
+            "operationId": "J-2-O2",
+            "workcenterId": "WC-4",
+            "processingTime": 3,
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "jobId": "J-3",
+        "release": 0,
+        "due": 10,
+        "weight": 1,
+        "rgb": [
+          102,
+          143,
+          122
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-3-O0",
+            "workcenterId": "WC-3",
+            "processingTime": 10,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-3-O1",
+            "workcenterId": "WC-1",
+            "processingTime": 4,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 2,
+            "operationId": "J-3-O2",
+            "workcenterId": "WC-2",
+            "processingTime": 9,
+            "status": "pending"
+          }
+        ]
+      }
+    ],
+    "workcenters": [
+      {
+        "workcenterId": "WC-1",
+        "release": 0,
+        "status": "active",
+        "machineIds": [
+          "M-1"
+        ]
+      },
+      {
+        "workcenterId": "WC-2",
+        "release": 0,
+        "status": "active",
+        "machineIds": [
+          "M-2"
+        ]
+      },
+      {
+        "workcenterId": "WC-3",
+        "release": 0,
+        "status": "active",
+        "machineIds": [
+          "M-3"
+        ]
+      },
+      {
+        "workcenterId": "WC-4",
+        "release": 0,
+        "status": "active",
+        "machineIds": [
+          "M-4"
+        ]
+      }
+    ],
+    "machines": [
+      {
+        "machineId": "M-1",
+        "workcenterId": "WC-1",
+        "release": 0,
+        "status": "active"
+      },
+      {
+        "machineId": "M-2",
+        "workcenterId": "WC-2",
+        "release": 0,
+        "status": "active"
+      },
+      {
+        "machineId": "M-3",
+        "workcenterId": "WC-3",
+        "release": 0,
+        "status": "active"
+      },
+      {
+        "machineId": "M-4",
+        "workcenterId": "WC-4",
+        "release": 0,
+        "status": "active"
+      }
+    ]
+  }
+}
