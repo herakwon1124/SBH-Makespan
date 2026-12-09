@@ -1,6 +1,9 @@
 # SBH-Makespan
 
-A Python implementation of the **Shifting Bottleneck Heuristic (SBH)** for job shop makespan minimization, based on Section 7.2 of Michael L. Pinedo's *Scheduling: Theory, Algorithms, and Systems*.
+A Python implementation of the Shifting Bottleneck Heuristic (SBH)
+for job shop makespan minimization, based on Sections 3.2, 7.1,
+and 7.2 of Michael L. Pinedo's *Scheduling: Theory, Algorithms,
+and Systems*.
 
 The implementation uses Branch and Bound to solve single-machine subproblems and is designed for integration with [LEKIN](https://github.com/mpinedo170/Lekin_Python).
 
@@ -33,7 +36,7 @@ flowchart TD
 At each iteration, the algorithm selects the unfixed machine with the largest optimal $L_{\max}$:
 
 $$
-k^{*} = \arg\max_{k\in U} L_{\max}^{*}(k)
+k^{\ast} = \arg\max_{k\in U} L_{\max}^{\ast}(k)
 $$
 
 where $U$ is the set of unfixed machines. The selected sequence is added to the precedence graph, and previously fixed machines are reconsidered.
@@ -101,5 +104,5 @@ This implementation uses one machine per workcenter, one reoptimization pass per
 
 ## References
 
-- Pinedo, M. L. *Scheduling: Theory, Algorithms, and Systems*. Springer. Section 7.2.
+- Pinedo, M. L. *Scheduling: Theory, Algorithms, and Systems*. Springer. Sections 3.2, 7.1, and 7.2.
 - Adams, J., Balas, E., & Zawack, D. (1988). The shifting bottleneck procedure for job shop scheduling. *Management Science*, 34(3), 391–401. [DOI](https://doi.org/10.1287/mnsc.34.3.391)
