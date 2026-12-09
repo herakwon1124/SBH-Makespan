@@ -1,9 +1,6 @@
 # SBH-Makespan
 
-A Python implementation of the Shifting Bottleneck Heuristic (SBH)
-for job shop makespan minimization, based on Sections 3.2, 7.1,
-and 7.2 of Michael L. Pinedo's *Scheduling: Theory, Algorithms,
-and Systems*.
+A Python implementation of the **Shifting Bottleneck Heuristic (SBH)** for job shop makespan minimization, based on the scheduling methods described in Michael L. Pinedo's *Scheduling: Theory, Algorithms, and Systems*.
 
 The implementation uses Branch and Bound to solve single-machine subproblems and is designed for integration with [LEKIN](https://github.com/mpinedo170/Lekin_Python).
 
@@ -16,7 +13,9 @@ The implementation uses Branch and Bound to solve single-machine subproblems and
 
 Each single-machine subproblem is defined by the release time $r_j$, processing time $p_j$, and artificial due date $d_j$ of each operation.
 
-$$d_j=C_{\max}(G)-q_j, \qquad L_{\max}=\max_j(C_j-d_j)$$
+```math
+d_j = C_{\max}(G) - q_j, \qquad L_{\max} = \max_j(C_j-d_j)
+```
 
 Here, $G$ is the current precedence graph and $q_j$ is the longest remaining processing time after operation $j$ completes.
 
@@ -24,9 +23,9 @@ Here, $G$ is the current precedence graph and $q_j$ is the longest remaining pro
 
 ```mermaid
 flowchart TD
-    A[Build precedence graph] --> B[Update release times and due dates]
-    B --> C[Solve unfixed machine subproblems]
-    C --> D[Select and fix the bottleneck]
+    A[Build precedence graph] --> B[Update release times, tails and due dates]
+    B --> C[Solve unfixed machine subproblems using B&B]
+    C --> D[Select bottleneck and check machine arcs]
     D --> E[Reoptimize previously fixed machines]
     E --> F{All machines fixed?}
     F -->|No| B
@@ -35,23 +34,25 @@ flowchart TD
 
 At each iteration, the algorithm selects the unfixed machine with the largest optimal $L_{\max}$:
 
-$$
+```math
 k^{\ast} = \arg\max_{k\in U} L_{\max}^{\ast}(k)
-$$
+```
 
 where $U$ is the set of unfixed machines. The selected sequence is added to the precedence graph, and previously fixed machines are reconsidered.
 
 ### Branch and Bound
 
-Each single-machine subproblem is solved using a custom Branch-and-Bound algorithm. The initial upper bound is obtained from an EDD (Earliest Due Date) sequence.
+Each single-machine subproblem is solved using a custom Branch-and-Bound algorithm. The initial upper bound is the maximum lateness of an EDD (Earliest Due Date) sequence.
 
 | Bound | Description |
 | --- | --- |
 | LB1 | Maximum lateness of the fixed prefix |
-| LB2 | Earliest completion of remaining operations, ignoring machine competition |
+| LB2 | Maximum lateness based on each remaining operation’s earliest completion, ignoring machine competition |
 | LB3 | EDD relaxation, ignoring remaining release times |
 
-$$LB=\max(LB_1,LB_2,LB_3)$$
+```math
+LB = \max(LB_1, LB_2, LB_3)
+```
 
 Lower bounds are computed at each search node. The upper bound is updated whenever a better complete sequence is found. A node is pruned when $LB\geq UB$.
 
@@ -61,11 +62,11 @@ The graph represents job precedence constraints and fixed machine sequences. Rel
 
 During reoptimization, the machine arcs of a previously fixed machine are temporarily removed and its subproblem is solved again. The new sequence is accepted only if it is acyclic and improves the overall makespan:
 
-$$
+```math
 C_{\max}(G_{\mathrm{new}}) \lt C_{\max}(G_{\mathrm{old}})
-$$
+```
 
-Otherwise, the previous sequence is restored.
+Otherwise, including when the candidate has equal makespan or introduces a cycle, the previous sequence is restored. Each previously fixed machine is reconsidered once per SBH iteration.
 
 ## Implementation
 
@@ -83,26 +84,51 @@ The implementation is contained in [`sbh_basic.py`](sbh_basic.py).
 
 ## Usage
 
+### Running on LEKIN Web
+
+The algorithm can be tested directly on the [LEKIN Scheduling Research Workbench](https://schedulekin.com/) without a local Python installation.
+
+<img width="1424" alt="LEKIN Scheduling Research Workbench" src="https://github.com/user-attachments/assets/a978d9c2-6dbd-442b-b81d-bce2d8dde4db" />
+
+1. Download or copy [`sbh_basic.py`](https://github.com/herakwon1124/SBH-Makespan/blob/main/sbh_basic.py) from this repository.
+2. Open [schedulekin.com](https://schedulekin.com/).
+3. Create a job shop scheduling problem or import a JSON file from the [`examples/`](examples/) directory.
+4. Select **Custom Python Algorithm** from the **Scheduling Rule** dropdown menu in the bottom-right corner.
+5. Upload `sbh_basic.py` or paste its source code into the custom algorithm editor.
+6. Validate the code and run the algorithm.
+7. Inspect the resulting Gantt chart, machine sequences, and makespan.
+
+### Example Instances
+
+Ready-to-use JSON instances are available in the [`examples/`](examples/) directory, including textbook examples from Pinedo's *Scheduling: Theory, Algorithms, and Systems* and standard job shop scheduling benchmarks.
+
+Download and import any of these JSON files into LEKIN Web to test the algorithm.
+
+### Running locally
+
+The algorithm can also be executed using the [lekinpy](https://github.com/mpinedo170/Lekin_Python) library.
+
 ```bash
+pip install lekinpy
 git clone https://github.com/herakwon1124/SBH-Makespan.git
 cd SBH-Makespan
 ```
 
-With `lekinpy` installed and a valid LEKIN system object prepared:
+With a valid LEKIN system object:
 
 ```python
 from sbh_basic import schedule
 
-result = schedule(system, parameters={"trace": False}, context=None)
+result = schedule(system, parameters={"trace": True}, context=None)
 ```
 
-Set `trace=True` to inspect the search process. The returned `Schedule` object contains machine sequences and operation start and completion times.
+Set `trace=True` to inspect bottleneck selection, subproblem results, reoptimization, and scheduling progress.
 
 ## Scope
 
-This implementation uses one machine per workcenter, one reoptimization pass per iteration, and no delayed precedence constraints or sequence-dependent setup times. Cycles are detected when fixing machine sequences. Single-machine searches are exact when completed, while the overall SBH does not guarantee global optimality.
+This implementation uses one machine per workcenter, one reoptimization pass per iteration, and no delayed precedence constraints or sequence-dependent setup times. If fixing a new bottleneck introduces a cycle, its machine arcs are removed and the algorithm raises an error. During reoptimization, cyclic candidates are rejected and the previous sequence is restored. Single-machine searches are exact when completed, while the overall SBH does not guarantee global optimality.
 
 ## References
 
-- Pinedo, M. L. *Scheduling: Theory, Algorithms, and Systems*. Springer. Sections 3.2, 7.1, and 7.2.
+- Pinedo, M. L. *Scheduling: Theory, Algorithms, and Systems*. Springer. Sections 3.2, 7.1, and 7.2 (single-machine maximum lateness, disjunctive graph representation, and the shifting bottleneck heuristic).
 - Adams, J., Balas, E., & Zawack, D. (1988). The shifting bottleneck procedure for job shop scheduling. *Management Science*, 34(3), 391–401. [DOI](https://doi.org/10.1287/mnsc.34.3.391)
