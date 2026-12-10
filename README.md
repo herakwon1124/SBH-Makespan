@@ -92,8 +92,8 @@ The algorithm can be tested directly on the [LEKIN Scheduling Research Workbench
 
 1. Download or copy [`sbh_basic.py`](https://github.com/herakwon1124/SBH-Makespan/blob/main/sbh_basic.py) from this repository.
 2. Open [schedulekin.com](https://schedulekin.com/).
-3. Create a job shop scheduling problem or import a JSON file from the [`examples/`](examples/) directory.
-4. Select **Custom Python Algorithm** from the **Scheduling Rule** dropdown menu in the bottom-right corner.
+3. Select **Custom Python Algorithm** from the **Scheduling Rule** dropdown menu in the bottom-left corner.
+4. Create a job shop scheduling problem or import a JSON file from the [`examples/`](examples/) directory.
 5. Upload `sbh_basic.py` or paste its source code into the custom algorithm editor.
 6. Validate the code and run the algorithm.
 7. Inspect the resulting Gantt chart, machine sequences, and makespan.
