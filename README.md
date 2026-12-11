@@ -161,7 +161,7 @@ Visit [schedulekin.com](https://schedulekin.com/) and click
 
 #### Step 2. Set up the problem and import the algorithm
 
-<img width="1432" height="718" alt="스크린샷 2026-12-10 오후 10 05 19" src="https://github.com/user-attachments/assets/e0786ec1-8c64-4c00-ae69-b96e13ee1331" />
+<img width="1373" height="684" alt="스크린샷 2026-12-11 오전 12 54 37" src="https://github.com/user-attachments/assets/56f22a66-089b-43fa-b22e-7bf0f3cf61ab" />
 
 1. **Import a problem**
 
