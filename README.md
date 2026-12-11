@@ -152,19 +152,16 @@ Before getting started, download the following files:
 - Algorithm: [`sbh_basic.py`](sbh_basic.py)
 - Example problems: [`examples/`](examples/)
 
-<img width="1326" height="636" alt="스크린샷 2026-12-10 오후 10 04 07" src="https://github.com/user-attachments/assets/9cad6400-7a1e-4502-9651-d87d749e926f" />
-<img width="1432" height="718" alt="스크린샷 2026-12-10 오후 10 05 19" src="https://github.com/user-attachments/assets/e0786ec1-8c64-4c00-ae69-b96e13ee1331" />
-
 #### Step 1. Open LEKIN Web
 
 Visit [schedulekin.com](https://schedulekin.com/) and click
 **Create new problem**.
 
-![LEKIN homepage](assets/lekin_homepage.png)
+<img width="1326" height="636" alt="스크린샷 2026-12-10 오후 10 04 07" src="https://github.com/user-attachments/assets/9cad6400-7a1e-4502-9651-d87d749e926f" />
 
 #### Step 2. Set up the problem and import the algorithm
 
-![Problem and algorithm setup](assets/lekin_algorithm_setup.png)
+<img width="1432" height="718" alt="스크린샷 2026-12-10 오후 10 05 19" src="https://github.com/user-attachments/assets/e0786ec1-8c64-4c00-ae69-b96e13ee1331" />
 
 1. **Import a problem**
 
