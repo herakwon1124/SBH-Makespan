@@ -1,0 +1,344 @@
+{
+  "format": "lekin-lab.problem",
+  "formatVersion": 1,
+  "exportedAt": "2026-12-11T02:50:26.174339Z",
+  "problemId": "d78a05a1-814d-4471-9969-6631e6a44519",
+  "name": "Exercise 7.7",
+  "schemaVersion": "1.0.0",
+  "problem": {
+    "schemaVersion": "1.0.0",
+    "problemId": "d78a05a1-814d-4471-9969-6631e6a44519",
+    "name": "Exercise 7.7",
+    "jobs": [
+      {
+        "jobId": "J-1",
+        "release": 0,
+        "due": 0,
+        "weight": 1,
+        "rgb": [
+          91,
+          120,
+          165
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-1-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 3,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-1-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 4,
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "jobId": "J-2",
+        "release": 0,
+        "due": 0,
+        "weight": 1,
+        "rgb": [
+          186,
+          121,
+          89
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-2-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 6,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-2-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 5,
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "jobId": "J-3",
+        "release": 0,
+        "due": 0,
+        "weight": 1,
+        "rgb": [
+          102,
+          143,
+          122
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-3-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 4,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-3-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 5,
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "jobId": "J-4",
+        "release": 0,
+        "due": 0,
+        "weight": 1,
+        "rgb": [
+          150,
+          100,
+          170
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-4-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 3,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-4-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 2,
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "jobId": "J-5",
+        "release": 0,
+        "due": 0,
+        "weight": 1,
+        "rgb": [
+          200,
+          150,
+          60
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-5-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 4,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-5-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 3,
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "jobId": "J-6",
+        "release": 0,
+        "due": 0,
+        "weight": 1,
+        "rgb": [
+          70,
+          160,
+          180
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-6-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 2,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-6-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 3,
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "jobId": "J-7",
+        "release": 0,
+        "due": 0,
+        "weight": 1,
+        "rgb": [
+          180,
+          90,
+          120
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-7-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 7,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-7-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 6,
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "jobId": "J-8",
+        "release": 0,
+        "due": 0,
+        "weight": 1,
+        "rgb": [
+          110,
+          130,
+          65
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-8-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 5,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-8-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 6,
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "jobId": "J-9",
+        "release": 0,
+        "due": 0,
+        "weight": 1,
+        "rgb": [
+          90,
+          90,
+          160
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-9-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 5,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-9-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 4,
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "jobId": "J-10",
+        "release": 0,
+        "due": 0,
+        "weight": 1,
+        "rgb": [
+          180,
+          130,
+          100
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-10-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 6,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-10-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 7,
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "jobId": "J-11",
+        "release": 0,
+        "due": 0,
+        "weight": 1,
+        "rgb": [
+          110,
+          170,
+          130
+        ],
+        "operations": [
+          {
+            "operationIndex": 0,
+            "operationId": "J-11-O0",
+            "workcenterId": "WC-1",
+            "processingTime": 12,
+            "status": "pending"
+          },
+          {
+            "operationIndex": 1,
+            "operationId": "J-11-O1",
+            "workcenterId": "WC-2",
+            "processingTime": 2,
+            "status": "pending"
+          }
+        ]
+      }
+    ],
+    "workcenters": [
+      {
+        "workcenterId": "WC-1",
+        "release": 0,
+        "status": "active",
+        "machineIds": [
+          "M-1"
+        ]
+      },
+      {
+        "workcenterId": "WC-2",
+        "release": 0,
+        "status": "active",
+        "machineIds": [
+          "M-2"
+        ]
+      }
+    ],
+    "machines": [
+      {
+        "machineId": "M-1",
+        "workcenterId": "WC-1",
+        "release": 0,
+        "status": "active"
+      },
+      {
+        "machineId": "M-2",
+        "workcenterId": "WC-2",
+        "release": 0,
+        "status": "active"
+      }
+    ]
+  }
+}
