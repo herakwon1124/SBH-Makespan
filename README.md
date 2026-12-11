@@ -151,11 +151,19 @@ format before being imported into LEKIN Web.
 
 ## Computational results
 
-The implementation has been tested on textbook examples
-and standard job shop scheduling benchmarks.
+### Textbook examples
 
-The following preliminary results compare the makespan
-obtained by SBH with the known optimal makespan.
+The implementation was tested on selected examples
+and exercises from Pinedo's textbook,
+*Scheduling: Theory, Algorithms, and Systems*.
+
+For the textbook examples with verified reference results,
+the implementation reproduced the reported makespans.
+
+### Standard benchmarks
+
+The implementation was also evaluated on standard
+job shop scheduling benchmarks.
 
 | Instance | Jobs | Machines | Optimal | SBH | Gap (%) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -169,16 +177,12 @@ The optimality gap is calculated as:
 ```math
 \mathrm{Gap}\ (\%) =
 \frac{C_{\max}^{\mathrm{SBH}}-C_{\max}^{\mathrm{opt}}}
-{C_{\max}^{\mathrm{opt}}}
-\times 100
+{C_{\max}^{\mathrm{opt}}}\times 100
 ```
 
-These results are obtained using the basic SBH implementation
-described in this repository.
-
-Although the single-machine subproblems are solved exactly
-when the search is completed, the overall job shop schedule
-is not necessarily optimal.
+Although each single-machine subproblem is solved exactly
+when the search is completed, SBH does not guarantee
+a globally optimal job shop schedule.
 
 Different subproblem solvers, tie-breaking rules, and
 reoptimization strategies may produce different makespans.
