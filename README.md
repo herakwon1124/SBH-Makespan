@@ -140,12 +140,6 @@ Examples and exercises from Michael L. Pinedo's
 | Exercise 7.5 | 3 | 4 | 9 |
 | Exercise 7.7 | 11 | 2 | 22 |
 
-Example 7.2.3 can be used to illustrate the cycle-handling
-limitations of the basic SBH implementation.
-
-Exercise 7.7 is a two-machine flow shop problem for which
-the optimal makespan can be obtained using Johnson's Rule.
-
 ### Standard benchmarks
 
 | Instance | Jobs | Machines | Operations |
