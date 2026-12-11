@@ -142,17 +142,12 @@ Examples and exercises from Michael L. Pinedo's
 
 ### Standard benchmarks
 
-| Instance | Jobs | Machines | Operations |
-| --- | ---: | ---: | ---: |
-| FT06 | 6 | 6 | 36 |
-| LA01–LA05 | 10 | 5 | 50 |
-| ABZ5–ABZ6 | 10 | 10 | 100 |
+Standard job shop scheduling benchmark instances, including
+FT, LA, and ABZ instances, are available from
+[JSPLIB](https://github.com/tamy0612/JSPLIB).
 
-The benchmark instances include:
-
-- Fisher and Thompson benchmarks (FT)
-- Lawrence benchmarks (LA)
-- Adams, Balas, and Zawack benchmarks (ABZ)
+These instances need to be converted into the LEKIN problem
+format before being imported into LEKIN Web.
 
 ## Computational results
 
