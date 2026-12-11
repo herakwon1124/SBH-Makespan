@@ -1,8 +1,20 @@
 # SBH-Makespan
 
-A Python implementation of the **Shifting Bottleneck Heuristic (SBH)** for job shop makespan minimization, based on the scheduling methods described in Michael L. Pinedo's *Scheduling: Theory, Algorithms, and Systems*.
+A Python implementation of the **classical Shifting Bottleneck
+Heuristic (SBH)** for job shop makespan minimization, based on
+the algorithms presented in Michael L. Pinedo's
+*Scheduling: Theory, Algorithms, and Systems*.
 
-The implementation uses Branch and Bound to solve single-machine subproblems and is designed for integration with [LEKIN](https://github.com/mpinedo170/Lekin_Python).
+This implementation follows the textbook-based SBH procedure
+and uses a custom Branch-and-Bound algorithm to solve
+single-machine subproblems.
+
+The code represents a basic implementation of SBH, without
+additional precedence constraints for cycle prevention or
+extended reoptimization strategies.
+
+It is designed for integration with
+[LEKIN](https://github.com/mpinedo170/Lekin_Python).
 
 ## Problem formulation
 
@@ -124,9 +136,42 @@ result = schedule(system, parameters={"trace": True}, context=None)
 
 Set `trace=True` to inspect bottleneck selection, subproblem results, reoptimization, and scheduling progress.
 
-## Scope
+## Scope and limitations
 
-This implementation uses one machine per workcenter, one reoptimization pass per iteration, and no delayed precedence constraints or sequence-dependent setup times. If fixing a new bottleneck introduces a cycle, its machine arcs are removed and the algorithm raises an error. During reoptimization, cyclic candidates are rejected and the previous sequence is restored. Single-machine searches are exact when completed, while the overall SBH does not guarantee global optimality.
+This implementation serves as a textbook-based baseline for
+the classical Shifting Bottleneck Heuristic.
+
+### Implementation scope
+
+- One machine per workcenter
+- Exact single-machine optimization using Branch and Bound
+- One reoptimization pass per SBH iteration
+- Strict makespan improvement during reoptimization
+- No sequence-dependent setup times
+
+### Cycle handling
+
+The basic implementation does not incorporate additional
+precedence constraints or delayed precedence constraints
+(DPCs) into the single-machine subproblems to prevent cycles.
+
+Instead, cycles are detected through topological sorting:
+
+- When fixing a new bottleneck introduces a cycle, its
+  machine arcs are removed and an error is raised.
+- During reoptimization, cyclic candidate sequences are
+  rejected and the previous sequence is restored.
+
+### Solution quality
+
+Although each single-machine subproblem is solved exactly
+when the search is completed, SBH is a heuristic and does
+not guarantee global optimality.
+
+The resulting makespan may differ from those reported in
+other SBH implementations due to differences in tie-breaking
+rules, subproblem solvers, reoptimization strategies,
+and precedence constraint handling.
 
 ## References
 
