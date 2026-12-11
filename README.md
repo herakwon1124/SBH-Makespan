@@ -147,30 +147,73 @@ The algorithm can be tested directly on the
 [LEKIN Scheduling Research Workbench](https://schedulekin.com/)
 without a local Python installation.
 
-<img width="1424" alt="LEKIN Scheduling Research Workbench" src="https://github.com/user-attachments/assets/a978d9c2-6dbd-442b-b81d-bce2d8dde4db" />
+Before getting started, download the following files:
 
-1. Download or copy [`sbh_basic.py`](sbh_basic.py)
-   from this repository.
-2. Open [schedulekin.com](https://schedulekin.com/).
-3. Select **Custom Python Algorithm** from the
-   **Scheduling Rule** dropdown menu in the bottom-left corner.
-4. Create a job shop scheduling problem or import a
-   LEKIN JSON problem file from the [`examples/`](examples/) directory.
-5. Upload `sbh_basic.py` or paste its source code into
-   the custom algorithm editor.
-6. Validate the code and run the algorithm.
-7. Inspect the resulting Gantt chart, machine sequences,
-   and makespan.
+- Algorithm: [`sbh_basic.py`](sbh_basic.py)
+- Example problems: [`examples/`](examples/)
+
+<img width="1326" height="636" alt="스크린샷 2026-12-10 오후 10 04 07" src="https://github.com/user-attachments/assets/9cad6400-7a1e-4502-9651-d87d749e926f" />
+<img width="1432" height="718" alt="스크린샷 2026-12-10 오후 10 05 19" src="https://github.com/user-attachments/assets/e0786ec1-8c64-4c00-ae69-b96e13ee1331" />
+
+#### Step 1. Open LEKIN Web
+
+Visit [schedulekin.com](https://schedulekin.com/) and click
+**Create new problem**.
+
+![LEKIN homepage](assets/lekin_homepage.png)
+
+#### Step 2. Set up the problem and import the algorithm
+
+![Problem and algorithm setup](assets/lekin_algorithm_setup.png)
+
+1. **Import a problem**
+
+   Click **Import** in the upper-right corner and select a
+   `.lekin.json` file from the [`examples/`](examples/) directory.
+   Alternatively, create your own scheduling problem using the
+   Problem Setup panel.
+
+2. **Select the scheduling rule**
+
+   Select **Custom Python algorithm** from the
+   **Scheduling Rule** dropdown menu in the left panel.
+
+3. **Import the algorithm**
+
+   Click **Import .py** in the Algorithm Studio and select
+   the downloaded `sbh_basic.py` file.
+
+#### Step 3. Validate and run
+
+1. Adjust the time limit if necessary.
+2. Validate the imported Python code.
+3. Run the algorithm.
+4. Inspect the resulting Gantt chart, machine sequences,
+   makespan, validation results, and execution logs.
+
+To inspect the detailed Branch-and-Bound search, enter the
+following in the **Parameters (JSON Object)** field:
+
+```json
+{"trace": true}
+```
+
+For larger benchmark instances, increasing the time limit
+may be necessary.
 
 ### Example instances
 
 Ready-to-use LEKIN Lab problem files (`.lekin.json`) are
-available in the [`examples/`](examples/) directory, including
-textbook examples from Pinedo's *Scheduling: Theory, Algorithms,
-and Systems* and standard job shop scheduling benchmarks.
+available in the [`examples/`](examples/) directory, including:
+
+- Textbook examples from Pinedo's
+  *Scheduling: Theory, Algorithms, and Systems*
+- Fisher and Thompson benchmarks (FT)
+- Lawrence benchmarks (LA)
+- Adams, Balas, and Zawack benchmarks (ABZ)
 
 Download and import these files into LEKIN Web to test
-the implementation without manually entering problem data.
+the algorithm without manually entering problem data.
 
 ### Running locally
 
@@ -197,10 +240,6 @@ result = schedule(
 
 Set `trace=True` to inspect the Branch-and-Bound search
 and bound updates.
-
-The algorithm also reports bottleneck selection, machine
-subproblem results, reoptimization decisions, and makespan
-updates.
 
 ## Scope and limitations
 
