@@ -93,33 +93,6 @@ The resulting schedule can be inspected through:
 The execution logs report bottleneck selection, makespan
 updates, and reoptimization results at each iteration.
 
-### Running locally
-
-The algorithm can also be executed using the
-[lekinpy](https://github.com/mpinedo170/Lekin_Python) library.
-
-```bash
-pip install lekinpy
-git clone https://github.com/herakwon1124/SBH-Makespan.git
-cd SBH-Makespan
-```
-
-With a valid LEKIN system object:
-
-```python
-from sbh_basic import schedule
-
-result = schedule(
-    system,
-    parameters={"trace": True},
-    context=None
-)
-```
-
-Set `trace=True` to inspect the Branch-and-Bound search
-and bound updates, or `trace=False` to disable detailed
-search logs.
-
 ## Example instances
 
 Ready-to-use LEKIN Lab problem files (`.lekin.json`) are
@@ -332,6 +305,39 @@ The implementation is contained in [`sbh_basic.py`](sbh_basic.py).
 | `reoptimize_fixed_machines()` | Reoptimize previously fixed machines |
 | `run_shifting_bottleneck()` | Execute the SBH procedure |
 | `schedule()` | Return a LEKIN-compatible schedule |
+
+### LEKIN integration
+
+The implementation is designed to work with the
+[LEKIN Python library](https://github.com/mpinedo170/Lekin_Python).
+
+The `schedule()` function serves as the entry point
+for the scheduling algorithm.
+
+```python
+from sbh_basic import schedule
+
+result = schedule(
+    system,
+    parameters={"trace": True},
+    context=None
+)
+```
+
+| Parameter | Description |
+| --- | --- |
+| `system` | LEKIN scheduling system containing jobs and machines |
+| `parameters` | Optional algorithm parameters |
+| `context` | Optional execution context |
+
+The function takes a LEKIN system object as input
+and returns a LEKIN-compatible schedule.
+
+Set `trace=True` to enable detailed Branch-and-Bound logs.
+
+The implementation can currently be executed as a custom
+Python algorithm through the
+[LEKIN Scheduling Research Workbench](https://schedulekin.com/).
 
 ## Scope and limitations
 
