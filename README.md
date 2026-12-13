@@ -118,22 +118,7 @@ and exercises.
 For examples with verified reference results, the implementation
 reproduced the reported makespans.
 
-### Standard benchmarks
-
-| Instance | Jobs | Machines | Optimal | SBH | Gap (%) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| FT06 | 6 | 6 | 55 | 59 | 7.27 |
-| LA01 | 10 | 5 | 666 | 690 | 3.60 |
-| LA02 | 10 | 5 | 655 | 684 | 4.43 |
-| LA03 | 10 | 5 | 597 | 647 | 8.38 |
-
-The optimality gap is calculated as:
-
-```math
-\mathrm{Gap}\ (\%) =
-\frac{C_{\max}^{\mathrm{SBH}}-C_{\max}^{\mathrm{opt}}}
-{C_{\max}^{\mathrm{opt}}}\times 100
-```
+###Standard benchmarks
 
 These preliminary results were obtained using the basic
 SBH implementation described in this repository.
