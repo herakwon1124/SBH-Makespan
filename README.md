@@ -118,10 +118,31 @@ and exercises.
 For examples with verified reference results, the implementation
 reproduced the reported makespans.
 
-###Standard benchmarks
+### Standard benchmarks
 
-These preliminary results were obtained using the basic
-SBH implementation described in this repository.
+The implementation was evaluated on standard job shop
+scheduling instances from [JSPLIB](https://github.com/tamy0612/JSPLIB).
+
+| Instance | Jobs | Machines | Operations | Optimal | SBH | Gap (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| FT06 | 6 | 6 | 36 | 55 | 59 | 7.27 |
+| FT10 | 10 | 10 | 100 | 930 | 1072 | 15.27 |
+| FT20 | 20 | 5 | 100 | 1165 | 1275 | 9.44 |
+| LA01 | 10 | 5 | 50 | 666 | 690 | 3.60 |
+| LA02 | 10 | 5 | 50 | 655 | 684 | 4.43 |
+| LA03 | 10 | 5 | 50 | 597 | 647 | 8.38 |
+| LA21 | 15 | 10 | 150 | 1046 | 1178 | 12.62 |
+| LA36 | 15 | 15 | 225 | 1268 | 1356 | 6.94 |
+| ABZ5 | 10 | 10 | 100 | 1234 | 1282 | 3.89 |
+| ABZ6 | 10 | 10 | 100 | 943 | 1032 | 9.44 |
+
+The optimality gap is calculated as:
+
+```math
+\mathrm{Gap}\ (\%) =
+\frac{C_{\max}^{\mathrm{SBH}}-C_{\max}^{\mathrm{opt}}}
+{C_{\max}^{\mathrm{opt}}}\times 100
+```
 
 ## Problem formulation
 
