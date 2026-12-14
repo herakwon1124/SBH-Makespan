@@ -18,8 +18,6 @@ without a local Python installation.
 
 ## Contents
 
-## Contents
-
 [I. Quick start](#i-quick-start)
 
 [II. Example instances](#ii-example-instances)
@@ -36,7 +34,7 @@ without a local Python installation.
 
 [VIII. References](#viii-references)
 
-## Quick start
+## I. Quick start
 
 Download the following files:
 
@@ -94,7 +92,7 @@ and schedule validation results.
 The execution logs report bottleneck selection,
 makespan updates, and reoptimization results.
 
-## Example instances
+## II. Example instances
 
 Ready-to-use LEKIN problem files (`.lekin.json`) are available
 in the [`examples/`](examples/) directory.
@@ -117,7 +115,7 @@ LA, and ABZ instances, are available from
 These instances require conversion to the LEKIN problem
 format before import.
 
-## Computational results
+## III. Computational results
 
 ### Textbook examples
 
@@ -153,7 +151,7 @@ The optimality gap is calculated as:
 {C_{\max}^{\mathrm{opt}}}\times 100
 ```
 
-## Problem formulation
+## IV. Problem formulation
 
 | Problem | Objective |
 | --- | --- |
@@ -184,7 +182,7 @@ The single-machine objective is:
 L_{\max} = \max_j(C_j-d_j)
 ```
 
-## Algorithm
+## V. Algorithm
 
 ```mermaid
 flowchart TD
@@ -266,7 +264,7 @@ Otherwise, the previous sequence is restored.
 Each previously fixed machine is reconsidered once per
 SBH iteration, in bottleneck selection order.
 
-## Implementation
+## VI. Implementation
 
 The implementation is contained in [`sbh_basic.py`](sbh_basic.py).
 
@@ -307,7 +305,7 @@ The function returns a LEKIN-compatible schedule and
 can be executed as a custom Python algorithm through
 [LEKIN Web](https://schedulekin.com/).
 
-## Scope and limitations
+## VII. Scope and limitations
 
 ### Implementation scope
 
@@ -360,7 +358,7 @@ Makespans may differ across implementations due to:
 This implementation provides a textbook-based baseline
 for comparison with extended SBH procedures.
 
-## References
+## VIII. References
 
 - Pinedo, M. L. *Scheduling: Theory, Algorithms, and Systems*.
   Springer. Sections 3.2, 7.1, and 7.2.
