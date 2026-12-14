@@ -1,8 +1,8 @@
 # SBH-Makespan
 
 A Python implementation of the **classical Shifting Bottleneck
-Heuristic (SBH)** for job shop makespan minimization, based on
-Michael L. Pinedo's *Scheduling: Theory, Algorithms, and Systems*.
+Heuristic (SBH)** for job shop makespan minimization, as described
+in Michael L. Pinedo's *Scheduling: Theory, Algorithms, and Systems*.
 
 The implementation uses a custom Branch-and-Bound algorithm
 to solve single-machine subproblems and follows the scheduling
