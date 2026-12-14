@@ -18,8 +18,6 @@ without a local Python installation.
 
 ## Contents
 
-## Contents
-
 I. [Quick start](#i-quick-start)
 
 II. [Example instances](#ii-example-instances)
