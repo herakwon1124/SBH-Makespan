@@ -18,21 +18,23 @@ without a local Python installation.
 
 ## Contents
 
-[I. Quick start](#i-quick-start)
+## Contents
 
-[II. Example instances](#ii-example-instances)
+I. [Quick start](#i-quick-start)
 
-[III. Computational results](#iii-computational-results)
+II. [Example instances](#ii-example-instances)
 
-[IV. Problem formulation](#iv-problem-formulation)
+III. [Computational results](#iii-computational-results)
 
-[V. Algorithm](#v-algorithm)
+IV. [Problem formulation](#iv-problem-formulation)
 
-[VI. Implementation](#vi-implementation)
+V. [Algorithm](#v-algorithm)
 
-[VII. Scope and limitations](#vii-scope-and-limitations)
+VI. [Implementation](#vi-implementation)
 
-[VIII. References](#viii-references)
+VII. [Scope and limitations](#vii-scope-and-limitations)
+
+VIII. [References](#viii-references)
 
 ## I. Quick start
 
