@@ -39,7 +39,7 @@ VIII. [References](#viii-references)
 Download the following files:
 
 - Algorithm: [`sbh_basic.py`](sbh_basic.py)
-- Example problems: [`examples/`](examples/)
+- Example problems: [`examples/`](Examples/)
 
 ### Step 1. Open LEKIN Web
 
