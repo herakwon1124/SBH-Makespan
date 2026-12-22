@@ -95,7 +95,7 @@ makespan updates, and reoptimization results.
 ## II. Example instances
 
 Ready-to-use LEKIN problem files (`.lekin.json`) are available
-in the [`examples/`](examples/) directory.
+in the [`examples/`](Examples/) directory.
 
 ### Textbook examples
 
