@@ -1,16 +1,14 @@
+
 # SBH-Makespan
 
-A Python implementation of the **classical Shifting Bottleneck
-Heuristic (SBH)** for job shop makespan minimization, as described
-in Michael L. Pinedo's *Scheduling: Theory, Algorithms, and Systems*.
+A Python implementation of the **Shifting Bottleneck Heuristic (SBH)**
+for job shop makespan minimization, as described in Michael L. Pinedo's
+*Scheduling: Theory, Algorithms, and Systems*.
 
-The implementation uses a custom Branch-and-Bound algorithm
-to solve precedence-constrained single-machine subproblems
-and follows the scheduling algorithm interface of
+The implementation uses a custom Branch-and-Bound solver with
+additional precedence handling and cycle fallback, and follows
+the scheduling algorithm interface of
 [LEKIN](https://github.com/mpinedo170/Lekin_Python).
-
-It follows the SBH procedure presented in the textbook, 
-with additional precedence handling and cycle fallback for robust execution.
 
 Try the algorithm directly on the
 [LEKIN Scheduling Research Workbench](https://schedulekin.com/)
@@ -39,7 +37,7 @@ VIII. [References](#viii-references)
 Download the following files:
 
 - Algorithm: [`sbh_basic.py`](sbh_basic.py)
-- Example problems: [`examples/`](Examples/)
+- Example problems: [`Examples/`](Examples/)
 
 ### Step 1. Open LEKIN Web
 
@@ -55,13 +53,13 @@ Visit [schedulekin.com](https://schedulekin.com/) and click
 1. **Import a problem**
 
    Click **Import** in the upper-right corner and select a
-   `.lekin.json` file from [`examples/`](examples/),
+   `.lekin.json` file from [`Examples/`](Examples/),
    or create your own problem.
 
 2. **Select the scheduling rule**
 
    Select **Custom Python algorithm** from the
-   **Scheduling Rule** dropdown menu in the left panel.
+   **Scheduling Rule** dropdown menu.
 
 3. **Import the algorithm**
 
@@ -74,42 +72,40 @@ Visit [schedulekin.com](https://schedulekin.com/) and click
 2. Validate the imported Python code.
 3. Run the algorithm.
 
-Default execution is silent. To enable detailed
-Branch-and-Bound logs, enter the following in the
-**Parameters (JSON Object)** field:
+Default execution is silent. To enable detailed execution logs,
+enter the following in the **Parameters (JSON Object)** field:
 
 ```json
 {"trace": true}
 ```
 
-An optional internal optimization deadline can be set with:
+An optional internal optimization time limit can be set with:
 
 ```json
 {"time_limit_seconds": 10}
 ```
 
 For larger instances, increase the time limit if necessary
-and disable detailed tracing to reduce logging overhead.
-The optimization deadline does not include the extra time
-needed to build the final schedule.
+and disable tracing to reduce logging overhead.
+
+Detailed tracing may exceed the LEKIN Web output limit
+of 20,000 characters.
 
 ### Step 4. Inspect the results
 
 Inspect the Gantt chart, machine sequences, makespan,
 and schedule validation results.
 
-A completed run is labeled `SBH (Cmax)`.
-A time-limited run is labeled `SBH (incomplete)`.
-A cycle-fallback run is labeled `SBH (cycle fallback)`.
-
-When `trace` is enabled, the execution logs report
-bottleneck selection, makespan updates, and
-reoptimization results.
+| Schedule label | Description |
+| --- | --- |
+| `SBH (Cmax)` | Completed SBH run |
+| `SBH (incomplete)` | Interrupted SBH run |
+| `SBH (cycle fallback)` | Schedule completed using dispatching after cycle detection |
 
 ## II. Example instances
 
 Ready-to-use LEKIN problem files (`.lekin.json`) are available
-in the [`examples/`](Examples/) directory.
+in the [`Examples/`](Examples/) directory.
 
 ### Textbook examples
 
@@ -122,8 +118,9 @@ in the [`examples/`](Examples/) directory.
 
 ### Standard benchmarks
 
-Additional job shop scheduling benchmarks, including FT,
-LA, and ABZ instances, are available from
+Additional job shop scheduling benchmarks, including
+Fisher and Thompson (FT), Lawrence (LA), and Adams, Balas,
+and Zawack (ABZ) instances, are available from
 [JSPLIB](https://github.com/tamy0612/JSPLIB).
 
 These instances require conversion to the LEKIN problem
@@ -131,18 +128,9 @@ format before import.
 
 ## III. Computational results
 
-### Textbook examples
-
-The implementation was tested on selected textbook examples
-and exercises.
-
-For examples with verified reference results, the implementation
-reproduced the reported makespans.
-
-### Standard benchmarks
-
-The implementation was evaluated on standard job shop
-scheduling instances from [JSPLIB](https://github.com/tamy0612/JSPLIB).
+The following results were obtained using the original
+classical SBH implementation on standard job shop
+scheduling benchmarks from JSPLIB.
 
 | Instance | Jobs | Machines | Operations | Optimal | SBH | Gap (%) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -165,12 +153,19 @@ The optimality gap is calculated as:
 {C_{\max}^{\mathrm{opt}}}\times 100
 ```
 
+The largest completed instance in these experiments is LA36,
+with 15 jobs, 15 machines, and 225 operations.
+
+The current precedence-aware implementation reproduces
+the FT06 makespan of 59. The remaining benchmark results
+are pending revalidation for the current revision.
+
 ## IV. Problem formulation
 
 | Problem | Objective |
 | --- | --- |
 | $J_m \Vert C_{\max}$ | Minimize overall makespan |
-| $1\mid r_j, \mathrm{prec}\mid L_{\max}$ | Minimize single-machine maximum lateness with precedence constraints |
+| $1\mid r_j,\mathrm{prec}\mid L_{\max}$ | Minimize single-machine maximum lateness with precedence constraints |
 
 Each single-machine subproblem is defined by:
 
@@ -187,7 +182,7 @@ Each single-machine subproblem is defined by:
 Artificial due dates are calculated as:
 
 ```math
-d_j = C_{\max}(G) - q_j
+d_j = C_{\max}(G)-q_j
 ```
 
 The single-machine objective is:
@@ -201,11 +196,11 @@ L_{\max} = \max_j(C_j-d_j)
 ```mermaid
 flowchart TD
     A[Build initial precedence graph] --> B[Update release times, tails and due dates]
-    B --> C[Solve all unfixed machine subproblems using B&B]
+    B --> C[Solve unfixed machine subproblems using precedence-aware B&B]
     C --> D[Select bottleneck machine]
     D --> E[Add machine arcs]
     E --> F{Cycle detected?}
-    F -->|Yes| G[Remove new arcs, keep earlier sequences, dispatch remaining operations]
+    F -->|Yes| G[Remove new arcs and dispatch remaining operations]
     F -->|No| H[Reoptimize previously fixed machines]
     H --> I{All machines fixed?}
     I -->|No| B
@@ -217,7 +212,7 @@ At each iteration, the unfixed machine with the largest
 optimal maximum lateness is selected as the bottleneck:
 
 ```math
-k^{\ast} = \arg\max_{k\in U} L_{\max}^{\ast}(k)
+k^{\ast}=\arg\max_{k\in U}L_{\max}^{\ast}(k)
 ```
 
 where $U$ is the set of unfixed machines.
@@ -227,60 +222,60 @@ where $U$ is the set of unfixed machines.
 Each single-machine subproblem is solved using a custom
 Branch-and-Bound algorithm.
 
-A path in the current precedence graph, direct or through
-other operations, must be respected when sequencing a
-machine. Only operations whose machine predecessors are
-already placed may be branched on.
+Direct and indirect precedence relationships are extracted
+from the current graph. Only operations whose required
+machine predecessors have been placed are eligible for branching.
 
 EDD (Earliest Due Date) is used for the initial upper bound
-and branching order among precedence-feasible operations.
-The initial incumbent is itself required to satisfy those
-precedence constraints.
+and branching order among eligible operations, ensuring
+that the initial incumbent satisfies precedence constraints.
 
 | Bound | Description |
 | --- | --- |
 | LB1 | Maximum lateness of the fixed prefix |
-| LB2 | Earliest completion of each remaining operation, ignoring machine competition |
-| LB3 | EDD relaxation, ignoring remaining release times |
+| LB2 | Earliest completion of remaining operations, ignoring machine competition and additional precedence constraints |
+| LB3 | EDD relaxation, ignoring remaining release times and additional precedence constraints |
+
+The lower bound is:
 
 ```math
-LB = \max(LB_1, LB_2, LB_3)
+LB=\max(LB_1,LB_2,LB_3)
 ```
 
 A node is pruned when:
 
 ```math
-LB \geq UB
+LB\geq UB
 ```
 
 The upper bound is updated whenever a better complete
 sequence is found.
 
-The solver guarantees an optimal solution to the
-precedence-constrained single-machine subproblem when
-the search is completed.
+When the search is completed, the solver returns an optimal
+solution to the single-machine subproblem.
 
 ### Precedence graph and reoptimization
 
-The precedence graph represents job precedence constraints
-and fixed machine sequences.
+The graph represents job precedence constraints and
+fixed machine sequences.
 
 - Release times: forward longest-path pass
 - Tail times: backward longest-path pass
-- Artificial due dates: current graph makespan minus tail times
-- Precedence extraction: direct and indirect paths in the current graph
+- Artificial due dates: graph makespan minus tail times
+- Precedence extraction: direct and indirect graph paths
 - Cycle detection: topological sorting
 
 During reoptimization, the machine arcs of a previously
-fixed machine are removed before precedence constraints
-are extracted, and its subproblem is solved again with
-updated release times and due dates.
+fixed machine are removed before recalculating its
+precedence constraints, release times, and due dates.
 
 A candidate sequence is accepted only if it is acyclic
-and strictly improves the overall makespan:
+and strictly improves the graph makespan:
 
 ```math
-C_{\max}(G_{\mathrm{new}}) \lt C_{\max}(G_{\mathrm{old}})
+C_{\max}(G_{\mathrm{new}})
+<
+C_{\max}(G_{\mathrm{old}})
 ```
 
 Otherwise, the previous sequence is restored.
@@ -292,31 +287,25 @@ SBH iteration, in bottleneck selection order.
 
 The implementation is contained in [`sbh_basic.py`](sbh_basic.py).
 
-| Function | Description |
+| Function / Class | Description |
 | --- | --- |
 | `solve_lmax_subproblem()` | Solve precedence-constrained single-machine subproblems |
 | `select_bottleneck()` | Identify the next bottleneck |
 | `build_precedence_graph()` | Construct the initial precedence graph |
-| `recompute_release_times()` | Compute release times |
-| `recompute_q()` | Compute tail times |
-| `update_operation_timing()` | Update operation timing |
+| `update_operation_timing()` | Update release times, tails, and due dates |
 | `reoptimize_fixed_machines()` | Reoptimize previously fixed machines |
 | `run_shifting_bottleneck()` | Execute the SBH procedure |
 | `ShiftingBottleneckMakespanAlgorithm` | Library algorithm class |
-| `schedule()` | Custom-algorithm wrapper around the library class |
-
+| `schedule()` | LEKIN Web custom-algorithm entry point |
 
 ### LEKIN integration
 
-#### Library integration (pending)
-
-The implementation follows the `lekinpy` scheduling algorithm
-interface. Integration into the official LEKIN library is
-currently under review in
+Integration into the official LEKIN library is currently
+under review in
 [Pull Request #4](https://github.com/mpinedo170/Lekin_Python/pull/4).
 
-Once the integration is available in `lekinpy`, the algorithm
-can be used as follows:
+Once available in an official `lekinpy` release,
+the algorithm can be used as follows:
 
 ```python
 from lekinpy.algorithms import ShiftingBottleneckMakespanAlgorithm
@@ -334,34 +323,21 @@ result = algorithm.schedule(system)
 ### Implementation scope
 
 - One machine per workcenter
-- Exact single-machine optimization when the search is completed
-- Precedence-aware branching for repeated machine visits and indirect graph paths
-- EDD-based upper bound and branching order among eligible operations
-- One reoptimization pass per SBH iteration
-- Strict makespan improvement during reoptimization
-- Optional internal time limit for the whole SBH search
+- Repeated machine visits are supported
 - No sequence-dependent setup times
 - No delayed precedence constraints (DPCs)
 
+Unsupported workcenter configurations raise a validation exception.
+
 ### Cycle handling
 
-Standard job precedence constraints are maintained
-throughout the SBH procedure.
-
-The single-machine subproblems now respect precedence
-constraints extracted from the current graph, including
-repeated visits to the same machine and paths through
-other jobs or already-fixed machines. Delayed precedence
-constraints (DPCs) are not implemented.
-
 Precedence-aware branching is the primary cycle-prevention
-mechanism. Topological sorting remains the final
-feasibility check:
+mechanism. Topological sorting remains the final cycle check.
 
-- **Bottleneck selection:** if a cycle still occurs, the
-  new machine arcs are removed, previously fixed sequences
-  are kept, and the remaining operations are dispatched.
-- **Reoptimization:** cyclic candidate sequences are rejected
+- **Bottleneck selection:** if a cycle is detected, the new arcs
+  are removed, previously fixed sequences are preserved,
+  and the remaining operations are dispatched.
+- **Reoptimization:** cyclic candidates are rejected,
   and the previous sequence is restored.
 
 ### Computational performance
@@ -369,25 +345,23 @@ feasibility check:
 Branch-and-Bound computation time may increase substantially
 with the number of operations on a machine.
 
-Interrupted executions do not guarantee exact subproblem
-solutions or completion of the SBH procedure. When the
-search stops early, the algorithm still returns a complete
-feasible schedule by dispatching the remaining operations.
+An optional internal time limit applies to the entire SBH search.
+By default, no internal deadline is imposed.
+
+Interrupted runs return a feasible schedule through dispatching,
+without guaranteeing exact subproblem solutions or completion
+of the SBH procedure.
+
+The time limit does not include the additional time needed
+to construct the final schedule.
 
 ### Solution quality
 
 SBH does not guarantee a globally optimal job shop schedule,
 even when all single-machine subproblems are solved exactly.
 
-Makespans may differ across implementations due to:
-
-- Subproblem solvers and tie-breaking rules
-- Bottleneck selection among tied machines
-- Reoptimization strategies and acceptance criteria
-- Precedence constraint handling
-
-This implementation provides a textbook-based baseline
-for comparison with extended SBH procedures.
+Results may vary with subproblem solvers, tie-breaking rules,
+reoptimization strategies, and precedence handling.
 
 ## VIII. References
 
