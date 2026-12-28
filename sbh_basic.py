@@ -1,26 +1,56 @@
-"""Shifting Bottleneck Heuristic (SBH) for 1 | r_j | L_max.
+"""Shifting Bottleneck Heuristic for Job Shop Makespan Minimization.
 
 Overall problem: J_m || C_max
-Single-machine subproblem: 1 | r_j | L_max
+Single-machine subproblem: 1 | r_j, prec | L_max
 
-The subproblem minimizes L_max. Its due date is d_j = Cmax(G) - q_j.
+The overall heuristic minimizes job-shop makespan. Each single-machine
+subproblem minimizes L_max. Its due date is d_j = Cmax(G) - q_j.
 r_j is the forward longest path and q_j is the backward longest path.
 
 1. Solve every open machine and fix the bottleneck machine with the largest optimal L_max.
    An equal L_max keeps the earlier machine name.
 2. Add the bottleneck's sequence to the graph.
-   A cycle removes the bottleneck's arcs and raises an error.
-3. Reoptimize earlier machines. Accept a sequence only when the graph makespan decreases. 
+   Precedence-aware branching is the primary cycle-prevention mechanism.
+   Topological sorting remains the final feasibility check.
+   If a cycle still occurs, the new arcs are removed, previously fixed
+   sequences are kept, and the remaining operations are dispatched.
+3. Reoptimize earlier machines. Accept a sequence only when the graph makespan decreases.
    An equal or larger makespan, or a cycle, restores the previous sequence.
 4. Repeat until every machine is fixed, then return the LEKIN schedule.
 
-Branch-and-bound solves each subproblem exactly. 
-The heuristic is not guaranteed to find a globally optimal job-shop schedule.
+Branch-and-bound solves each subproblem exactly when the search completes.
+A path in the current precedence graph, direct or through other operations,
+must be respected when sequencing a machine. Delayed precedence constraints
+are not implemented. The heuristic is not guaranteed to find a globally
+optimal job-shop schedule.
+
+An optional time_limit_seconds deadline covers the whole SBH search.
+When the search stops early, a complete feasible schedule is still built
+by dispatching. That dispatching time is separate from the optimization limit.
 """
 
+import math
+import time
 from dataclasses import dataclass, replace
 
 from lekinpy import MachineSchedule, Schedule, ScheduledOperation
+from lekinpy.algorithms.base import SchedulingAlgorithm
+from lekinpy.exceptions import LekinValidationError
+
+try:
+    from lekinpy.exceptions import NotASingleMachineShopError
+except ImportError:  # custom-algorithm paste against a wheel without this class
+    class NotASingleMachineShopError(LekinValidationError):
+        """Raised when SBH is given a workcenter that does not contain exactly one machine."""
+
+
+COMPLETE_LABEL = "SBH (Cmax)"
+INCOMPLETE_LABEL = "SBH (incomplete)"
+FALLBACK_LABEL = "SBH (cycle fallback)"
+
+
+class PrecedenceCycleError(ValueError):
+    """Raised when the precedence graph contains a cycle."""
 
 
 # Operation data
@@ -42,7 +72,20 @@ class OperationData:
         return (self.job_id, self.operation_index)
 
 
-def should_stop(context):
+def normalize_time_limit(time_limit_seconds):
+    if time_limit_seconds is None:
+        return None
+    if isinstance(time_limit_seconds, bool) or not isinstance(time_limit_seconds, (int, float)):
+        raise TypeError("time_limit_seconds must be a number or None.")
+    value = float(time_limit_seconds)
+    if not math.isfinite(value) or value < 0:
+        raise ValueError("time_limit_seconds must be a finite nonnegative number.")
+    return value
+
+
+def should_stop(context, deadline=None):
+    if deadline is not None and time.monotonic() >= deadline:
+        return True
     return (
         context is not None
         and hasattr(context, "should_stop")
@@ -61,7 +104,9 @@ def build_machine_map(system):
     for workcenter in system.workcenters:
         machines = list(workcenter.machines)
         if len(machines) != 1:
-            raise ValueError(f"{workcenter.name} must contain exactly one machine.")
+            raise NotASingleMachineShopError(
+                f"{workcenter.name} must contain exactly one machine."
+            )
 
         machine = machines[0]
         machine_by_workcenter[workcenter.name] = machine
@@ -75,9 +120,9 @@ def build_machine_map(system):
 
 
 def build_machine_subproblems(system, machine_release_time):
-    """One 1 | r_j | L_max operation list per workcenter.
+    """One 1 | r_j, prec | L_max operation list per workcenter.
 
-    The d stored here is the input job due date. 
+    The d stored here is the input job due date.
     Before each solve, update_operation_timing replaces r and d with the graph values.
     """
     operations_by_workcenter = {
@@ -147,16 +192,88 @@ def lb3_edd_relaxation(operations, remaining, current_time, current_lmax):
     return bound
 
 
+def edd_key(operation):
+    # Earliest due date, then earlier release, shorter p, job id, operation index.
+    return (
+        operation.d,
+        operation.r,
+        operation.p,
+        operation.job_id,
+        operation.operation_index,
+    )
+
+
+def machine_predecessors(graph, operations):
+    """Indexes on this machine that must be placed before each operation.
+
+    A path from A to B in the current graph, direct or through other operations,
+    means A is a predecessor of B. The machine being solved has no arcs of its own
+    in the graph at this point.
+    """
+    predecessors = {index: set() for index in range(len(operations))}
+    if graph is None:
+        return predecessors
+
+    index_of = {
+        operation.node: index
+        for index, operation in enumerate(operations)
+    }
+
+    def nodes_reachable_from(start):
+        seen = set()
+        stack = [start]
+        while stack:
+            node = stack.pop()
+            for edge in graph["next"][node]:
+                successor = edge["end"]
+                if successor not in seen:
+                    seen.add(successor)
+                    stack.append(successor)
+        return seen
+
+    for index, operation in enumerate(operations):
+        for node in nodes_reachable_from(operation.node):
+            later = index_of.get(node)
+            if later is not None:
+                predecessors[later].add(index)
+    return predecessors
+
+
+def ready_indexes(remaining, predecessors):
+    return [
+        index
+        for index in remaining
+        if predecessors[index].isdisjoint(remaining)
+    ]
+
+
+def feasible_edd_order(operations, predecessors):
+    """EDD among operations whose machine predecessors are already placed."""
+    best_order = []
+    unplaced = set(range(len(operations)))
+    while unplaced:
+        ready = ready_indexes(unplaced, predecessors)
+        if not ready:
+            raise PrecedenceCycleError("No feasible sequence for the machine subproblem.")
+        chosen = min(ready, key=lambda index: edd_key(operations[index]))
+        best_order.append(chosen)
+        unplaced.remove(chosen)
+    return tuple(best_order)
+
+
 def solve_lmax_subproblem(
     operations,
     context=None,
     trace=False,
     machine_ready_time=0,
+    graph=None,
+    deadline=None,
 ):
-    """Solve 1 | r_j | L_max by branch and bound.
+    """Solve 1 | r_j, prec | L_max by branch and bound.
 
-    Use EDD for the initial upper bound and branching order.
-    Prune using LB1, LB2, and LB3.
+    Use precedence-feasible EDD for the initial upper bound and branching order.
+    Prune using LB1, LB2, and LB3. LB2 and LB3 ignore precedence, which keeps
+    them valid lower bounds.
     """
     n = len(operations)
     if n == 0:
@@ -168,17 +285,8 @@ def solve_lmax_subproblem(
             "stopped": False,
         }
 
-    # EDD: earliest due date, then earlier release, shorter p, job id, operation index.
-    def edd_key(operation):
-        return (
-            operation.d,
-            operation.r,
-            operation.p,
-            operation.job_id,
-            operation.operation_index,
-        )
-
-    best_order = tuple(sorted(range(n), key=lambda index: edd_key(operations[index])))
+    predecessors = machine_predecessors(graph, operations)
+    best_order = feasible_edd_order(operations, predecessors)
     best_lmax = sequence_lmax(
         operations,
         best_order,
@@ -191,14 +299,14 @@ def solve_lmax_subproblem(
 
     if trace:
         print()
-        print("Initial incumbent (EDD)")
+        print("Initial incumbent (feasible EDD)")
         print("  sequence =", [operations[index].name for index in best_order])
         print("  UB       =", best_lmax)
 
     def branch_and_bound(prefix, remaining, current_time, current_lmax):
         nonlocal best_order, best_lmax, nodes_explored, nodes_pruned, stopped
 
-        if should_stop(context):
+        if should_stop(context, deadline):
             stopped = True
             return
 
@@ -241,7 +349,10 @@ def solve_lmax_subproblem(
                 print(f"  -> prune by bound ({lb} >= {best_lmax})")
             return
 
-        candidates = sorted(remaining, key=lambda index: edd_key(operations[index]))
+        candidates = sorted(
+            ready_indexes(remaining, predecessors),
+            key=lambda index: edd_key(operations[index]),
+        )
         for index in candidates:
             operation = operations[index]
             start = max(current_time, operation.r)
@@ -291,12 +402,29 @@ def solve_lmax_subproblem(
     }
 
 
-def solve_machine_subproblems(operations_by_workcenter, context=None, trace=False, skip=()):
+def solve_machine_subproblems(
+    operations_by_workcenter,
+    context=None,
+    trace=False,
+    skip=(),
+    graph=None,
+    deadline=None,
+):
     """Solve every workcenter that still has operations and is not already fixed."""
     results = {}
     for workcenter_name, operations in operations_by_workcenter.items():
         if workcenter_name in skip or not operations:
             continue
+
+        if should_stop(context, deadline):
+            results[workcenter_name] = {
+                "sequence": (),
+                "lmax": float("-inf"),
+                "nodes_explored": 0,
+                "nodes_pruned": 0,
+                "stopped": True,
+            }
+            break
 
         if trace:
             print()
@@ -308,6 +436,8 @@ def solve_machine_subproblems(operations_by_workcenter, context=None, trace=Fals
             operations,
             context=context,
             trace=trace,
+            graph=graph,
+            deadline=deadline,
         )
     return results
 
@@ -335,7 +465,7 @@ def print_iteration_summary(
     print("=" * 60)
     print(title)
     print("Overall problem: J_m || C_max")
-    print("Machine subproblem: 1 | r_j | L_max")
+    print("Machine subproblem: 1 | r_j, prec | L_max")
     print("=" * 60)
 
     for workcenter_name in sorted(result_by_workcenter):
@@ -478,7 +608,7 @@ def topological_order(graph):
 
     # Check for cycles
     if len(order) != len(graph["operations"]):
-        raise ValueError("The precedence graph contains a cycle.")
+        raise PrecedenceCycleError("The precedence graph contains a cycle.")
 
     return order
 
@@ -576,6 +706,7 @@ def reoptimize_fixed_machines(
     context=None,
     trace=False,
     previous_makespan=None,
+    deadline=None,
 ):
     report = []
     current_makespan = previous_makespan
@@ -586,7 +717,7 @@ def reoptimize_fixed_machines(
         if workcenter_name == exclude or workcenter_name not in sequences:
             continue
 
-        if should_stop(context):
+        if should_stop(context, deadline):
             report.append({
                 "workcenter": workcenter_name,
                 "accepted": False,
@@ -604,6 +735,8 @@ def reoptimize_fixed_machines(
             open_operations[workcenter_name],
             context=context,
             trace=trace,
+            graph=graph,
+            deadline=deadline,
         )
 
         if result["stopped"] or not result["sequence"]:
@@ -626,7 +759,7 @@ def reoptimize_fixed_machines(
         # check if the new sequence is feasible(no cycle)
         try:
             candidate_makespan = graph_objective(graph, with_timing=False)["makespan"]
-        except ValueError:
+        except PrecedenceCycleError:
             replace_machine_sequence(graph, workcenter_name, previous_sequence)
             report.append({
                 "workcenter": workcenter_name,
@@ -666,13 +799,20 @@ def reoptimize_fixed_machines(
 
 # 7. SBH main loop
 
-def run_shifting_bottleneck(operations_by_workcenter, context=None, trace=False):
+def run_shifting_bottleneck(
+    operations_by_workcenter,
+    context=None,
+    trace=False,
+    deadline=None,
+):
     graph = build_precedence_graph(operations_by_workcenter)
     sequences = {}
     selection_order = []
     iterations = []
     current_operations, cmax = update_operation_timing(graph, operations_by_workcenter)
     stopped = False
+    fallback = False
+    termination_reason = None
     schedulable = [
         workcenter_name
         for workcenter_name, operations in operations_by_workcenter.items()
@@ -680,8 +820,9 @@ def run_shifting_bottleneck(operations_by_workcenter, context=None, trace=False)
     ]
 
     while len(sequences) < len(schedulable):
-        if should_stop(context):
+        if should_stop(context, deadline):
             stopped = True
+            termination_reason = "time limit or stop request"
             break
 
         iteration_number = len(iterations) + 1
@@ -690,11 +831,18 @@ def run_shifting_bottleneck(operations_by_workcenter, context=None, trace=False)
             context=context,
             trace=trace,
             skip=sequences,
+            graph=graph,
+            deadline=deadline,
         )
         if not results:
             break
 
         search_stopped = any(result["stopped"] for result in results.values())
+        if search_stopped and not any(result["sequence"] for result in results.values()):
+            stopped = True
+            termination_reason = "time limit or stop request"
+            break
+
         bottleneck = select_bottleneck(results)
         bottleneck_result = results[bottleneck]
         iteration = {
@@ -713,17 +861,22 @@ def run_shifting_bottleneck(operations_by_workcenter, context=None, trace=False)
 
         if search_stopped or not bottleneck_result["sequence"]:
             stopped = True
+            termination_reason = "time limit or stop request"
             iterations.append(iteration)
             break
 
         try:
             replace_machine_sequence(graph, bottleneck, bottleneck_result["sequence"])
             release_after_fix = recompute_release_times(graph)
-        except ValueError as error:
+        except PrecedenceCycleError:
             remove_machine_sequence(graph, bottleneck)
-            raise ValueError(
-                f"{bottleneck} sequence conflicts with job precedence."
-            ) from error
+            fallback = True
+            stopped = True
+            termination_reason = (
+                f"{bottleneck} sequence created a cycle after precedence-aware branching."
+            )
+            iterations.append(iteration)
+            break
 
         sequences[bottleneck] = bottleneck_result["sequence"]
         selection_order.append(bottleneck)
@@ -739,9 +892,11 @@ def run_shifting_bottleneck(operations_by_workcenter, context=None, trace=False)
             context=context,
             trace=trace,
             previous_makespan=fixed_objective["makespan"],
+            deadline=deadline,
         )
         if any(item.get("reason") == "stopped" for item in iteration["reoptimizations"]):
             stopped = True
+            termination_reason = "time limit or stop request"
 
         current_operations, cmax = update_operation_timing(graph, operations_by_workcenter)
         iteration["graph_makespan"] = cmax
@@ -750,14 +905,22 @@ def run_shifting_bottleneck(operations_by_workcenter, context=None, trace=False)
         if stopped:
             break
 
+    complete = len(sequences) == len(schedulable) and not stopped and not fallback
+    if complete:
+        termination_reason = "completed"
+    elif termination_reason is None:
+        termination_reason = "stopped"
+
     return {
         "graph": graph,
         "sequences": sequences,
         "selection_order": selection_order,
         "iterations": iterations,
         "objective": graph_objective(graph),
-        "complete": len(sequences) == len(schedulable) and not stopped,
+        "complete": complete,
         "stopped": stopped,
+        "fallback": fallback,
+        "termination_reason": termination_reason,
     }
 
 
@@ -808,8 +971,14 @@ def print_sbh_run(run, machine_by_workcenter):
 
     print()
     print("=" * 60)
-    print("FINAL SBH SCHEDULE" if run["complete"] else "INCOMPLETE SBH RUN")
+    if run["fallback"]:
+        print("SBH CYCLE FALLBACK")
+    elif run["complete"]:
+        print("FINAL SBH SCHEDULE")
+    else:
+        print("INCOMPLETE SBH RUN")
     print("Overall problem: J_m || C_max")
+    print("Termination =", run["termination_reason"])
     print("=" * 60)
 
     if not run["selection_order"]:
@@ -844,7 +1013,7 @@ def build_visualization_schedule(
     machine_by_workcenter,
     machine_release_time,
     fixed_sequences=None,
-    schedule_type="SBH 1|r_j|Lmax",
+    schedule_type=COMPLETE_LABEL,
 ):
     machine_available = dict(machine_release_time)
     job_available = {
@@ -947,26 +1116,68 @@ def build_visualization_schedule(
     )
 
 
+def schedule_label(run):
+    if run["fallback"]:
+        return FALLBACK_LABEL
+    if run["complete"]:
+        return COMPLETE_LABEL
+    return INCOMPLETE_LABEL
+
+
+class ShiftingBottleneckMakespanAlgorithm(SchedulingAlgorithm):
+    """Shifting Bottleneck Heuristic for job-shop makespan minimization."""
+
+    metadata = {
+        "id": "sbh-makespan",
+        "display_name": "Shifting Bottleneck Heuristic - Makespan",
+        "supports_multi_operation": True,
+        "version": "1.0.0",
+    }
+
+    def __init__(self, trace=False, time_limit_seconds=None, context=None):
+        super().__init__()
+        self.trace = bool(trace)
+        self.time_limit_seconds = normalize_time_limit(time_limit_seconds)
+        self.context = context
+        self.last_run = None
+
+    def schedule(self, system):
+        self.prepare(system)
+
+        deadline = None
+        if self.time_limit_seconds is not None:
+            deadline = time.monotonic() + self.time_limit_seconds
+
+        machine_by_workcenter, machine_release_time = build_machine_map(system)
+        operations_by_workcenter = build_machine_subproblems(system, machine_release_time)
+        run = run_shifting_bottleneck(
+            operations_by_workcenter,
+            context=self.context,
+            trace=self.trace,
+            deadline=deadline,
+        )
+        self.last_run = run
+        if self.trace:
+            print_sbh_run(run, machine_by_workcenter)
+        return build_visualization_schedule(
+            system=system,
+            machine_by_workcenter=machine_by_workcenter,
+            machine_release_time=machine_release_time,
+            fixed_sequences=run["sequences"],
+            schedule_type=schedule_label(run),
+        )
+
+
 def schedule(system, parameters, context):
-    """LEKIN entry point. parameters['trace'] = True prints the branch-and-bound nodes."""
+    """LEKIN custom-algorithm entry point.
+
+    parameters['trace'] = True prints the branch-and-bound nodes.
+    parameters['time_limit_seconds'] sets an internal optimization deadline.
+    """
     parameters = parameters or {}
-    trace = bool(parameters.get("trace", False))
-
-    if hasattr(system, "validate"):
-        system.validate()
-
-    machine_by_workcenter, machine_release_time = build_machine_map(system)
-    operations_by_workcenter = build_machine_subproblems(system, machine_release_time)
-    run = run_shifting_bottleneck(
-        operations_by_workcenter,
+    algorithm = ShiftingBottleneckMakespanAlgorithm(
+        trace=bool(parameters.get("trace", False)),
+        time_limit_seconds=parameters.get("time_limit_seconds"),
         context=context,
-        trace=trace,
     )
-    print_sbh_run(run, machine_by_workcenter)
-    return build_visualization_schedule(
-        system=system,
-        machine_by_workcenter=machine_by_workcenter,
-        machine_release_time=machine_release_time,
-        fixed_sequences=run["sequences"],
-        schedule_type="SBH 1|r_j|Lmax" if run["complete"] else "SBH (incomplete)",
-    )
+    return algorithm.schedule(system)

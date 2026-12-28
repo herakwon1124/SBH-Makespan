@@ -5,8 +5,8 @@ Heuristic (SBH)** for job shop makespan minimization, as described
 in Michael L. Pinedo's *Scheduling: Theory, Algorithms, and Systems*.
 
 The implementation uses a custom Branch-and-Bound algorithm
-to solve single-machine subproblems and follows the scheduling
-algorithm interface of
+to solve precedence-constrained single-machine subproblems
+and follows the scheduling algorithm interface of
 [LEKIN](https://github.com/mpinedo170/Lekin_Python).
 
 It serves as a textbook-based baseline for studying,
@@ -74,23 +74,37 @@ Visit [schedulekin.com](https://schedulekin.com/) and click
 2. Validate the imported Python code.
 3. Run the algorithm.
 
-To enable detailed Branch-and-Bound logs, enter the following
-in the **Parameters (JSON Object)** field:
+Default execution is silent. To enable detailed
+Branch-and-Bound logs, enter the following in the
+**Parameters (JSON Object)** field:
 
 ```json
 {"trace": true}
 ```
 
+An optional internal optimization deadline can be set with:
+
+```json
+{"time_limit_seconds": 10}
+```
+
 For larger instances, increase the time limit if necessary
 and disable detailed tracing to reduce logging overhead.
+The optimization deadline does not include the extra time
+needed to build the final schedule.
 
 ### Step 4. Inspect the results
 
 Inspect the Gantt chart, machine sequences, makespan,
 and schedule validation results.
 
-The execution logs report bottleneck selection,
-makespan updates, and reoptimization results.
+A completed run is labeled `SBH (Cmax)`.
+A time-limited run is labeled `SBH (incomplete)`.
+A cycle-fallback run is labeled `SBH (cycle fallback)`.
+
+When `trace` is enabled, the execution logs report
+bottleneck selection, makespan updates, and
+reoptimization results.
 
 ## II. Example instances
 
@@ -156,7 +170,7 @@ The optimality gap is calculated as:
 | Problem | Objective |
 | --- | --- |
 | $J_m \Vert C_{\max}$ | Minimize overall makespan |
-| $1\mid r_j\mid L_{\max}$ | Minimize single-machine maximum lateness |
+| $1\mid r_j, \mathrm{prec}\mid L_{\max}$ | Minimize single-machine maximum lateness with precedence constraints |
 
 Each single-machine subproblem is defined by:
 
@@ -191,11 +205,12 @@ flowchart TD
     C --> D[Select bottleneck machine]
     D --> E[Add machine arcs]
     E --> F{Cycle detected?}
-    F -->|Yes| G[Remove new arcs and raise error]
+    F -->|Yes| G[Remove new arcs, keep earlier sequences, dispatch remaining operations]
     F -->|No| H[Reoptimize previously fixed machines]
     H --> I{All machines fixed?}
     I -->|No| B
     I -->|Yes| J[Return schedule]
+    G --> J
 ```
 
 At each iteration, the unfixed machine with the largest
@@ -212,8 +227,15 @@ where $U$ is the set of unfixed machines.
 Each single-machine subproblem is solved using a custom
 Branch-and-Bound algorithm.
 
+A path in the current precedence graph, direct or through
+other operations, must be respected when sequencing a
+machine. Only operations whose machine predecessors are
+already placed may be branched on.
+
 EDD (Earliest Due Date) is used for the initial upper bound
-and branching order.
+and branching order among precedence-feasible operations.
+The initial incumbent is itself required to satisfy those
+precedence constraints.
 
 | Bound | Description |
 | --- | --- |
@@ -235,8 +257,8 @@ The upper bound is updated whenever a better complete
 sequence is found.
 
 The solver guarantees an optimal solution to the
-single-machine subproblem without additional precedence
-constraints when the search is completed.
+precedence-constrained single-machine subproblem when
+the search is completed.
 
 ### Precedence graph and reoptimization
 
@@ -246,11 +268,13 @@ and fixed machine sequences.
 - Release times: forward longest-path pass
 - Tail times: backward longest-path pass
 - Artificial due dates: current graph makespan minus tail times
+- Precedence extraction: direct and indirect paths in the current graph
 - Cycle detection: topological sorting
 
 During reoptimization, the machine arcs of a previously
-fixed machine are removed and its subproblem is solved again
-with updated release times and due dates.
+fixed machine are removed before precedence constraints
+are extracted, and its subproblem is solved again with
+updated release times and due dates.
 
 A candidate sequence is accepted only if it is acyclic
 and strictly improves the overall makespan:
@@ -270,7 +294,7 @@ The implementation is contained in [`sbh_basic.py`](sbh_basic.py).
 
 | Function | Description |
 | --- | --- |
-| `solve_lmax_subproblem()` | Solve single-machine subproblems |
+| `solve_lmax_subproblem()` | Solve precedence-constrained single-machine subproblems |
 | `select_bottleneck()` | Identify the next bottleneck |
 | `build_precedence_graph()` | Construct the initial precedence graph |
 | `recompute_release_times()` | Compute release times |
@@ -278,19 +302,32 @@ The implementation is contained in [`sbh_basic.py`](sbh_basic.py).
 | `update_operation_timing()` | Update operation timing |
 | `reoptimize_fixed_machines()` | Reoptimize previously fixed machines |
 | `run_shifting_bottleneck()` | Execute the SBH procedure |
-| `schedule()` | Return a LEKIN-compatible schedule |
+| `ShiftingBottleneckMakespanAlgorithm` | Library algorithm class |
+| `schedule()` | Custom-algorithm wrapper around the library class |
 
 ### LEKIN integration
 
-The `schedule()` function follows the LEKIN scheduling
-algorithm interface and accepts an existing LEKIN system object.
+Library use follows the `lekinpy` algorithm pattern:
+
+```python
+from lekinpy.algorithms import ShiftingBottleneckMakespanAlgorithm
+
+algorithm = ShiftingBottleneckMakespanAlgorithm(
+    trace=False,
+    time_limit_seconds=10,
+)
+result = algorithm.schedule(system)
+```
+
+The module-level `schedule()` function remains a thin
+wrapper for the LEKIN Web custom-algorithm interface:
 
 ```python
 from sbh_basic import schedule
 
 result = schedule(
     system,
-    parameters={"trace": True},
+    parameters={"trace": True, "time_limit_seconds": 10},
     context=None
 )
 ```
@@ -298,8 +335,8 @@ result = schedule(
 | Parameter | Description |
 | --- | --- |
 | `system` | LEKIN system containing jobs, operations, workcenters, and machines |
-| `parameters` | Optional algorithm parameters |
-| `context` | Optional execution context |
+| `parameters` | Optional algorithm parameters, including `trace` and `time_limit_seconds` |
+| `context` | Optional execution context with `should_stop()` |
 
 The function returns a LEKIN-compatible schedule and
 can be executed as a custom Python algorithm through
@@ -311,29 +348,34 @@ can be executed as a custom Python algorithm through
 
 - One machine per workcenter
 - Exact single-machine optimization when the search is completed
-- EDD-based upper bound and branching order
+- Precedence-aware branching for repeated machine visits and indirect graph paths
+- EDD-based upper bound and branching order among eligible operations
 - One reoptimization pass per SBH iteration
 - Strict makespan improvement during reoptimization
+- Optional internal time limit for the whole SBH search
 - No sequence-dependent setup times
+- No delayed precedence constraints (DPCs)
 
 ### Cycle handling
 
 Standard job precedence constraints are maintained
 throughout the SBH procedure.
 
-This basic implementation does not incorporate additional
-precedence constraints or delayed precedence constraints
-(DPCs) into the single-machine subproblems.
+The single-machine subproblems now respect precedence
+constraints extracted from the current graph, including
+repeated visits to the same machine and paths through
+other jobs or already-fixed machines. Delayed precedence
+constraints (DPCs) are not implemented.
 
-Cycles are detected through topological sorting:
+Precedence-aware branching is the primary cycle-prevention
+mechanism. Topological sorting remains the final
+feasibility check:
 
-- **Bottleneck selection:** cyclic machine arcs are removed
-  and an error is raised.
+- **Bottleneck selection:** if a cycle still occurs, the
+  new machine arcs are removed, previously fixed sequences
+  are kept, and the remaining operations are dispatched.
 - **Reoptimization:** cyclic candidate sequences are rejected
   and the previous sequence is restored.
-
-The implementation therefore detects cycles rather than
-preventing them during single-machine optimization.
 
 ### Computational performance
 
@@ -341,7 +383,9 @@ Branch-and-Bound computation time may increase substantially
 with the number of operations on a machine.
 
 Interrupted executions do not guarantee exact subproblem
-solutions or completion of the SBH procedure.
+solutions or completion of the SBH procedure. When the
+search stops early, the algorithm still returns a complete
+feasible schedule by dispatching the remaining operations.
 
 ### Solution quality
 
