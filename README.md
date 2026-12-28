@@ -329,24 +329,6 @@ algorithm = ShiftingBottleneckMakespanAlgorithm(
 result = algorithm.schedule(system)
 ```
 
-#### Custom algorithm
-
-In the meantime, the implementation can be used as a custom
-Python algorithm through the
-[LEKIN Scheduling Research Workbench](https://schedulekin.com/).
-
-The module-level `schedule()` function provides a thin wrapper
-for the custom-algorithm interface:
-
-```python
-from sbh_basic import schedule
-
-result = schedule(
-    system,
-    parameters={"trace": True, "time_limit_seconds": 10},
-    context=None,
-)
-```
 ## VII. Scope and limitations
 
 ### Implementation scope
