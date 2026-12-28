@@ -305,9 +305,18 @@ The implementation is contained in [`sbh_basic.py`](sbh_basic.py).
 | `ShiftingBottleneckMakespanAlgorithm` | Library algorithm class |
 | `schedule()` | Custom-algorithm wrapper around the library class |
 
+
 ### LEKIN integration
 
-Library use follows the `lekinpy` algorithm pattern:
+#### Library integration (pending)
+
+The implementation follows the `lekinpy` scheduling algorithm
+interface. Integration into the official LEKIN library is
+currently under review in
+[Pull Request #4](https://github.com/mpinedo170/Lekin_Python/pull/4).
+
+Once the integration is available in `lekinpy`, the algorithm
+can be used as follows:
 
 ```python
 from lekinpy.algorithms import ShiftingBottleneckMakespanAlgorithm
@@ -316,11 +325,18 @@ algorithm = ShiftingBottleneckMakespanAlgorithm(
     trace=False,
     time_limit_seconds=10,
 )
+
 result = algorithm.schedule(system)
 ```
 
-The module-level `schedule()` function remains a thin
-wrapper for the LEKIN Web custom-algorithm interface:
+#### Custom algorithm
+
+In the meantime, the implementation can be used as a custom
+Python algorithm through the
+[LEKIN Scheduling Research Workbench](https://schedulekin.com/).
+
+The module-level `schedule()` function provides a thin wrapper
+for the custom-algorithm interface:
 
 ```python
 from sbh_basic import schedule
@@ -328,20 +344,9 @@ from sbh_basic import schedule
 result = schedule(
     system,
     parameters={"trace": True, "time_limit_seconds": 10},
-    context=None
+    context=None,
 )
 ```
-
-| Parameter | Description |
-| --- | --- |
-| `system` | LEKIN system containing jobs, operations, workcenters, and machines |
-| `parameters` | Optional algorithm parameters, including `trace` and `time_limit_seconds` |
-| `context` | Optional execution context with `should_stop()` |
-
-The function returns a LEKIN-compatible schedule and
-can be executed as a custom Python algorithm through
-[LEKIN Web](https://schedulekin.com/).
-
 ## VII. Scope and limitations
 
 ### Implementation scope
