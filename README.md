@@ -9,8 +9,8 @@ to solve precedence-constrained single-machine subproblems
 and follows the scheduling algorithm interface of
 [LEKIN](https://github.com/mpinedo170/Lekin_Python).
 
-It serves as a textbook-based baseline for studying,
-testing, and comparing SBH implementations.
+It follows the SBH procedure presented in the textbook, 
+with additional precedence handling and cycle fallback for robust execution.
 
 Try the algorithm directly on the
 [LEKIN Scheduling Research Workbench](https://schedulekin.com/)
